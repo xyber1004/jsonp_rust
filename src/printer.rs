@@ -1,5 +1,12 @@
 use serde_json::{Map, Value};
 
+const RESET: &str = "\x1b[0m";
+const KEY: &str = "\x1b[1;34m"; // bold blue
+const STRING: &str = "\x1b[32m"; // green
+const NUMBER: &str = "\x1b[33m"; // yellow
+const BOOL: &str = "\x1b[35m"; // magenta
+const NULL: &str = "\x1b[90m"; // grey
+
 pub struct Options {
     pub indent: usize,
     pub compact: bool,
@@ -24,10 +31,10 @@ impl<'a> Printer<'a> {
 
     fn write_value(&mut self, value: &Value, depth: usize) {
         match value {
-            Value::Null => self.out.push_str("null"),
-            Value::Bool(b) => self.out.push_str(if *b { "true" } else { "false" }),
-            Value::Number(number) => self.out.push_str(&number.to_string()),
-            Value::String(s) => self.out.push_str(&quote(s)),
+            Value::Null => self.paint(NULL, "null"),
+            Value::Bool(b) => self.paint(BOOL, if *b { "true" } else { "false" }),
+            Value::Number(number) => self.paint(NUMBER, &number.to_string()),
+            Value::String(s) => self.paint(STRING, &quote(s)),
             Value::Array(values) => self.write_array(values, depth),
             Value::Object(map) => self.write_object(map, depth),
         }
@@ -55,13 +62,19 @@ impl<'a> Printer<'a> {
             self.out.push_str("{}");
             return;
         }
+
+        let mut entries: Vec<(&String, &Value)> = map.iter().collect();
+        if self.opts.sort_keys {
+            entries.sort_by(|a, b| a.0.cmp(b.0));
+        }
+
         self.out.push('{');
-        for (i, (key, value)) in map.iter().enumerate() {
+        for (i, (key, value)) in entries.into_iter().enumerate() {
             if i > 0 {
                 self.out.push(',');
             }
             self.newline(depth + 1);
-            self.out.push_str(&quote(key));
+            self.paint(KEY, &quote(key));
             self.out.push(':');
             if !self.opts.compact {
                 self.out.push(' ');
@@ -78,6 +91,16 @@ impl<'a> Printer<'a> {
         }
         self.out.push('\n');
         self.out.push_str(&" ".repeat(self.opts.indent * depth));
+    }
+
+    fn paint(&mut self, color: &str, text: &str) {
+        if self.opts.color {
+            self.out.push_str(color);
+            self.out.push_str(text);
+            self.out.push_str(RESET);
+        } else {
+            self.out.push_str(text);
+        }
     }
 }
 
