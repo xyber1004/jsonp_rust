@@ -2,6 +2,7 @@ mod printer;
 
 use clap::{Parser, ValueEnum};
 use serde_json::Value;
+use std::process::ExitCode;
 use std::{
     fs,
     io::{self, IsTerminal, Read},
@@ -36,7 +37,17 @@ enum ColorChoice {
     Never,
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(msg) => {
+            eprintln!("jsonp: {msg}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn run() -> Result<(), Box<dyn std::error::Error>> {
     let cli = Cli::parse();
 
     // let input = fs::read_to_string("sample.json")?;
