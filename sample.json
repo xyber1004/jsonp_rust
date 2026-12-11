@@ -2,14 +2,14 @@
   "user": {
     "name": "Samrat",
     "cards": [
-        { 
-            "type": "addon", 
-            "limit": 50000 
-        },
-        { 
-            "type": "primary", 
-            "active": true 
-        }
+      {
+        "type": "addon",
+        "limit": 50000
+      },
+      {
+        "type": "primary",
+        "active": true
+      }
     ],
     "nickname": null
   }
